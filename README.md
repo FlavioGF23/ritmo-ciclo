@@ -2,6 +2,12 @@
 
 Ritmo es una aplicación web en español para registrar el inicio de la menstruación, consultar el historial y obtener estimaciones orientativas para la planificación del embarazo. El repositorio contiene un proyecto académico y ejemplos ficticios.
 
+## Material del proyecto
+
+- [Manual Word de instalación y uso](docs/Manual_Usuario_Ritmo.docx)
+- [PowerPoint con capturas en laptop y Android](docs/Ritmo_Web_y_Android.pptx)
+- [Prompt de la actualización](docs/Prompt_Ritmo.md)
+
 ## Arranque en la laptop
 
 En Windows y macOS, instala e inicia [Docker Desktop](https://docs.docker.com/get-docker/desktop/). En Linux, usa Docker con Compose y OpenSSL. Descarga el repositorio, abre una terminal en la carpeta con `compose.yaml` y ejecuta:
@@ -85,4 +91,4 @@ python -m pip install -r backend/requirements.txt
 python scripts/integration.py
 ```
 
-GitHub Actions compila el stack y ejecuta las pruebas de cálculo y de integración. La integración crea cuentas ficticias y verifica HTTPS, el registro y el inicio de sesión con PKCE, el consentimiento, el aislamiento entre cuentas, el recálculo y el borrado.
+GitHub Actions compila el stack y ejecuta las pruebas de cálculo y de integración en localhost y después de cambiar el origen a una IP privada. La integración crea cuentas ficticias y verifica HTTPS, el registro y el inicio de sesión con PKCE, el consentimiento, el aislamiento entre cuentas, el recálculo y el borrado.
