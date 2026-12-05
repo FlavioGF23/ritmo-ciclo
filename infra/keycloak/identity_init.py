@@ -24,10 +24,22 @@ def admin_token(client):
     raise SystemExit("Keycloak no está listo o las credenciales de arranque no coinciden.")
 
 
+def configure_web_origin(client, admin):
+    origin = os.environ["APP_ORIGIN"]
+    result = client.get(f"{admin}/clients", params={"clientId": "ritmo-web"})
+    web = result.raise_for_status().json()[0]
+    attributes = {**(web.get("attributes") or {}), "post.logout.redirect.uris": f"{origin}/"}
+    client.put(
+        f"{admin}/clients/{web['id']}",
+        json={"redirectUris": [f"{origin}/"], "webOrigins": [origin], "attributes": attributes},
+    ).raise_for_status()
+
+
 def initialize():
     with httpx.Client(timeout=5) as client:
         client.headers["Authorization"] = f"Bearer {admin_token(client)}"
         admin = f"{base}/admin/realms/ritmo"
+        configure_web_origin(client, admin)
         cleanup = client.get(f"{admin}/clients", params={"clientId": "ritmo-account-cleanup"})
         cleanup_id = cleanup.raise_for_status().json()[0]["id"]
         management = client.get(f"{admin}/clients", params={"clientId": "realm-management"})

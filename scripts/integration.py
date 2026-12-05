@@ -15,7 +15,7 @@ import httpx
 ORIGIN = os.environ.get("APP_ORIGIN", "https://localhost:8443")
 OIDC = "/auth/realms/ritmo/protocol/openid-connect"
 ROOT = Path(__file__).resolve().parents[1]
-TLS = ssl.create_default_context(cafile=str(ROOT / ".local/tls/cert.pem"))
+TLS = ssl.create_default_context(cafile=str(ROOT / ".local/ca/ritmo-ca.crt"))
 
 
 class Forms(HTMLParser):
@@ -95,6 +95,12 @@ def verify():
     with httpx.Client(base_url=ORIGIN, verify=TLS, timeout=12, trust_env=False) as client:
         page = wait_for(lambda: client.get("/"), lambda result: result.is_success, "página inicial")
         assert "Ritmo" in page.text
+        manifest = client.get("/manifest.webmanifest").raise_for_status().json()
+        assert manifest["start_url"] == "/" and manifest["display"] == "standalone"
+        for icon in manifest["icons"]:
+            assert client.get(icon["src"]).raise_for_status().headers["content-type"] == "image/png"
+        discovery = client.get("/auth/realms/ritmo/.well-known/openid-configuration").raise_for_status()
+        assert discovery.json()["issuer"] == f"{ORIGIN}/auth/realms/ritmo"
         schema = client.get("/api/openapi.json").raise_for_status().json()
         assert "/api/v1/cycles" in schema["paths"]
         assert client.get("/auth/admin/realms/ritmo/users").status_code == 404

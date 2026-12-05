@@ -72,6 +72,7 @@ services:
     environment:
       KEYCLOAK_INTERNAL_URL: http://keycloak:8080/auth
       KEYCLOAK_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD}"
+      APP_ORIGIN: "${APP_ORIGIN}"
     volumes:
       - ./infra/keycloak/identity_init.py:/srv/ritmo/identity_init.py:ro
     depends_on:
@@ -130,7 +131,7 @@ services:
       - ./infra/kong/ritmo.yml:/etc/kong/ritmo.yml:ro
       - ./.local/tls:/etc/kong/tls:ro
     ports:
-      - "127.0.0.1:${HTTPS_PORT:-8443}:8443"
+      - "${HTTPS_BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-8443}:8443"
     restart: unless-stopped
 
 volumes:

@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Ritmo Calendario menstrual",
+  "short_name": "Ritmo",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#faf7f8",
+  "background_color": "#faf7f8",
+  "icons": [
+    { "src": "/icons/ritmo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/ritmo-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

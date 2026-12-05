@@ -2,20 +2,36 @@
 
 Ritmo es una aplicación web en español para registrar el inicio de la menstruación, consultar el historial y obtener estimaciones orientativas para la planificación del embarazo. El repositorio contiene un proyecto académico y ejemplos ficticios.
 
-## Arranque local
+## Arranque en la laptop
 
-Requisitos: Docker con el complemento Compose, OpenSSL y un navegador.
+En Windows y macOS, instala e inicia [Docker Desktop](https://docs.docker.com/get-docker/desktop/). En Linux, usa Docker con Compose y OpenSSL. Descarga el repositorio, abre una terminal en la carpeta con `compose.yaml` y ejecuta:
 
 ```sh
-./scripts/setup-local.sh
+docker compose -f compose.setup.yaml run --rm setup --local
 docker compose up --build -d --wait
 ```
 
-1. Abre [Ritmo](https://localhost:8443/). El certificado de desarrollo se genera localmente. Verifica que corresponde a `.local/tls/cert.pem` y acepta la excepción para este entorno en el navegador.
-2. Explora el calendario en modo demo. Sus fechas son ficticias y los cambios duran hasta que recargas la página.
-3. Elige **Iniciar sesión**, luego **Crear cuenta**, y registra una cuenta ficticia. Tras confirmar el consentimiento, agrega una menstruación y la duración habitual del ciclo. Puedes editar registros y borrar datos desde **Historial** y **Configuración**.
+En Linux, reemplaza el primer comando por `./scripts/setup-local.sh --local`. El primer arranque descarga las imágenes y puede tardar varios minutos.
 
-La configuración local crea contraseñas aleatorias en `.env` y un certificado en `.local/tls`. Ambos están excluidos de Git. Si 8443 está ocupado, ejecuta `HTTPS_PORT=9443 ./scripts/setup-local.sh` al preparar una configuración nueva. Para detener la aplicación y conservar los datos, usa `docker compose down`.
+Importa el certificado público `.local/ca/ritmo-ca.crt` como autoridad raíz de confianza de tu navegador o sistema. Usa únicamente el certificado creado por tu propia instalación. Después, abre [Ritmo en la laptop](https://localhost:8443). En el modo demo puedes explorar el calendario con datos ficticios. Crea una cuenta de prueba para guardar el historial.
+
+## Abrir Ritmo en Android
+
+1. Conecta la laptop y el teléfono a la misma red Wi-Fi privada. Identifica la dirección IPv4 de la laptop en esa red. `192.168.1.50` es un ejemplo.
+2. Ejecuta estos comandos con tu IPv4 real en la carpeta del proyecto:
+
+   ```sh
+   docker compose -f compose.setup.yaml run --rm setup --lan 192.168.1.50
+   docker compose up -d --wait
+   ```
+
+   Si usas Linux, el primer comando es `./scripts/setup-local.sh --lan 192.168.1.50`.
+3. Transfiere al teléfono solo el archivo público `.local/ca/ritmo-ca.crt`. En Ajustes de Android, busca **Instalar un certificado** y elige **Certificado de CA**. Los nombres pueden variar según el fabricante. Abre Chrome y usa la dirección HTTPS que mostró la preparación, por ejemplo `https://192.168.1.50:8443`.
+4. Usa esa misma dirección en la laptop mientras esté habilitado el modo LAN. Si quieres un acceso directo en el teléfono, en el menú de Chrome elige **Añadir a pantalla de inicio**. La laptop debe permanecer encendida y Docker debe estar en ejecución.
+
+En modo LAN, Kong escucha en la IPv4 indicada y los demás servicios permanecen en la red interna de Compose. Si Android no conecta, confirma la IP, el puerto y que la red permita comunicación entre dispositivos. Si el firewall requiere una regla, permite solo el puerto de Ritmo en la red privada. Si cambia la IP, repite la preparación con la nueva dirección y vuelve a arrancar Compose.
+
+Para regresar al acceso exclusivo desde la laptop, vuelve a ejecutar la preparación con `--local` y después `docker compose up -d --wait`. Para detener Ritmo y conservar los datos, usa `docker compose down`. Conserva `.env` y `.local` en la laptop. Ahí están las credenciales y los certificados de la instalación, y ambos quedan fuera de Git.
 
 ## Arquitectura del curso
 
@@ -39,7 +55,7 @@ flowchart LR
 - FastAPI valida el consentimiento y guarda el registro junto al evento en una transacción. El consumidor publica la fila pendiente en RabbitMQ con confirmación del broker. El mensaje contiene solo un UUID opaco. Al recibirlo, consulta la versión actual del historial, guarda la estimación y confirma la entrega. Si se repite un mensaje, la versión y la fila de salida permiten procesarlo sin duplicar el efecto.
 - Borrar el historial elimina fechas, preferencias y estimaciones. Borrar una cuenta elimina esos datos en la misma transacción y encola la eliminación de la identidad en Keycloak. El consumidor reintenta las tareas pendientes. El cliente no almacena el historial ni los tokens en almacenamiento persistente del navegador.
 
-Los registros de acceso de Kong, Nginx y Uvicorn están desactivados. Las fechas se reciben en el cuerpo JSON y se excluyen de RabbitMQ. La configuración de Compose publica HTTPS solo en la interfaz local y usa un certificado de desarrollo. Usa datos ficticios con esta configuración.
+Los registros de acceso de Kong, Nginx y Uvicorn están desactivados. Las fechas se reciben en el cuerpo JSON y se excluyen de RabbitMQ. Compose publica HTTPS en la interfaz local de forma predeterminada. El modo LAN habilita exclusivamente la IPv4 privada configurada y mantiene una autoridad local de desarrollo. Usa datos ficticios con esta configuración.
 
 ## API
 

@@ -332,10 +332,15 @@ p { color: var(--muted); line-height: 1.55; }
   .calendar-card, .history-card { padding: .9rem .78rem; }
   .calendar-head h2 { font-size: 1.13rem; }
   .calendar-head p { font-size: .77rem; }
-  .calendar-actions .icon-button { width: 2.22rem; min-height: 2.55rem; }
-  .today-button { min-height: 2.55rem; }
-  .calendar-day { min-height: 2.6rem; }
+  .calendar-actions .icon-button { width: 2.75rem; min-height: 2.75rem; }
+  .today-button, .header-actions .button, .calendar-day { min-height: 2.75rem; }
+  .dialog input:not([type="checkbox"]) { min-width: 0; }
   .nav-link { flex-direction: column; gap: .2rem; min-height: 2.8rem; font-size: .74rem; white-space: nowrap; }
+}
+@media (max-width: 390px) {
+  .calendar-head { align-items: flex-start; flex-direction: column; }
+  .calendar-actions { align-self: flex-end; }
+  .nav-link { white-space: normal; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }

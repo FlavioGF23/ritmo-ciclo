@@ -21,10 +21,16 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Compilar y arrancar la arquitectura
         run: |
-          ./scripts/setup-local.sh
+          RITMO_SETUP_USER="$(id -u):$(id -g)" docker compose -f compose.setup.yaml run --rm setup --local
           docker compose up --build -d --wait
       - name: Probar HTTPS, Keycloak, API y procesamiento de eventos
         run: python scripts/integration.py
+      - name: Probar el cambio de origen a la IP privada
+        run: |
+          lan_ip=$(hostname -I | awk '{print $1}')
+          ./scripts/setup-local.sh --lan "$lan_ip"
+          docker compose up -d --wait
+          APP_ORIGIN="https://$lan_ip:8443" python scripts/integration.py
       - name: Mostrar estado de los servicios si falla la prueba
         if: failure()
         run: docker compose ps -a
