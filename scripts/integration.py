@@ -15,7 +15,8 @@ import httpx
 ORIGIN = os.environ.get("APP_ORIGIN", "https://localhost:8443")
 OIDC = "/auth/realms/ritmo/protocol/openid-connect"
 ROOT = Path(__file__).resolve().parents[1]
-TLS = ssl.create_default_context(cafile=str(ROOT / ".local/ca/ritmo-ca.crt"))
+CA_FILE = os.environ.get("RITMO_CA_FILE", str(ROOT / ".local/ca/ritmo-ca.crt"))
+TLS = ssl.create_default_context(cafile=CA_FILE)
 
 
 class Forms(HTMLParser):

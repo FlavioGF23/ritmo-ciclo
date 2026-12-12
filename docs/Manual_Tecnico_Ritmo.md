@@ -13,6 +13,8 @@ docker compose up --build -d --wait
 
 En Linux, sustituye el primer comando por `./scripts/setup-local.sh --local`. Importa como autoridad de confianza el certificado público `.local/ca/ritmo-ca.crt` generado por tu propia instalación y abre `https://localhost:8443`. El primer arranque puede tardar varios minutos en descargar imágenes y preparar los servicios. [Guía de certificados para la laptop](Manual_Usuario_Ritmo.docx)
 
+Ritmo también se puede desplegar en un clúster local de Kubernetes con kind. La guía cubre el arranque, el acceso desde Android y el escalado de la API y el worker. [Guía de Kubernetes](Kubernetes.md)
+
 ### Acceso desde Android
 
 1. Conecta la laptop y el celular a la misma red Wi-Fi privada. En Windows, ejecuta `ipconfig` y busca la **Dirección IPv4** del adaptador **Wi-Fi**. En macOS, consulta **Ajustes del Sistema → Wi-Fi → Detalles → TCP/IP**. En Linux, puedes consultar `ip -4 addr`.
