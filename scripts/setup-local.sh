@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")/.."
+cd "${RITMO_SETUP_DIR:-$(dirname "$0")/..}"
 umask 077
 
 setting() {
@@ -57,13 +57,14 @@ else
   san="IP:$host"
 fi
 
-mkdir -p .local/ca .local/tls
-chmod 0755 .local/tls
-ca=.local/ca/ritmo-ca.crt
-ca_key=.local/ca/ritmo-ca.key
-cert=.local/tls/cert.pem
-key=.local/tls/key.pem
-temp=$(mktemp -d .local/setup.XXXXXX)
+local_dir=${RITMO_LOCAL_DIR:-.local}
+mkdir -p "$local_dir/ca" "$local_dir/tls"
+chmod 0755 "$local_dir/tls"
+ca=$local_dir/ca/ritmo-ca.crt
+ca_key=$local_dir/ca/ritmo-ca.key
+cert=$local_dir/tls/cert.pem
+key=$local_dir/tls/key.pem
+temp=$(mktemp -d "$local_dir/setup.XXXXXX")
 trap 'rm -rf "$temp"' EXIT
 trap 'exit 1' HUP INT TERM
 

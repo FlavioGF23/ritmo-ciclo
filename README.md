@@ -17,6 +17,10 @@ En Linux, sustituye el primer comando por `./scripts/setup-local.sh --local`. Im
 
 Usa el modo LAN para abrir Ritmo en Chrome desde un Android conectado a la misma Wi-Fi privada que la laptop. El manual técnico muestra cómo configurar la IP, instalar el certificado en el celular y comprobar la conexión. [Configurar el acceso desde Android](docs/Manual_Tecnico_Ritmo.md#acceso-desde-android)
 
+## Despliegue con Kubernetes
+
+Puedes ejecutar Ritmo en un clúster local con kind. Kubernetes administra los servicios, el almacenamiento persistente y las réplicas de la API y el worker. [Instalación en Windows, acceso por Wi-Fi y comandos de diagnóstico](docs/Kubernetes.md)
+
 ## Material del proyecto
 
 - [Manual técnico de uso, API y diagnóstico](docs/Manual_Tecnico_Ritmo.md)
@@ -41,4 +45,4 @@ Kong enruta el tráfico y limita solicitudes. FastAPI valida el token de Keycloa
 
 ## Pruebas
 
-GitHub Actions verifica el arranque con Docker Compose, la autenticación, el aislamiento entre cuentas, el recálculo y el acceso por HTTPS con una IP privada. [Ejecutar las pruebas](docs/Manual_Tecnico_Ritmo.md#verificación-del-entorno)
+GitHub Actions verifica el arranque con Docker Compose y Kubernetes, la autenticación, el aislamiento entre cuentas y el recálculo. También prueba el cambio a una IP privada en Docker Compose. [Ejecutar las pruebas](docs/Manual_Tecnico_Ritmo.md#verificación-del-entorno)

@@ -37,3 +37,38 @@ jobs:
       - name: Retirar el entorno efímero
         if: always()
         run: test ! -f .env || docker compose down --volumes
+
+  kubernetes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: helm/kind-action@v1.15.2
+        with:
+          cluster_name: ritmo
+          version: v0.31.0
+          kubectl_version: v1.35.0
+          wait: 120s
+      - name: Desplegar Ritmo en Kubernetes
+        run: python scripts/deploy-kubernetes.py
+      - name: Probar HTTPS, Keycloak, API y procesamiento de eventos
+        env:
+          APP_ORIGIN: https://localhost:9443
+          RITMO_CA_FILE: .local/kubernetes/ca/ritmo-ca.crt
+        run: |
+          python -m pip install -r backend/requirements.txt
+          kubectl --context kind-ritmo -n ritmo port-forward svc/gateway 9443:8443 > /tmp/ritmo-forward.log 2>&1 &
+          forward_pid=$!
+          trap 'kill "$forward_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 --max-time 5 \
+            --cacert "$RITMO_CA_FILE" "$APP_ORIGIN/api/openapi.json" > /dev/null
+          python scripts/integration.py
+      - name: Mostrar estado de Kubernetes si falla la prueba
+        if: failure()
+        run: |
+          kubectl --context kind-ritmo -n ritmo get pods,jobs,svc,pvc
+          kubectl --context kind-ritmo -n ritmo get events --sort-by=.metadata.creationTimestamp
+          kubectl --context kind-ritmo -n ritmo logs job/identity-setup --tail=80 --all-containers=true
