@@ -13,6 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / ".local" / "kubernetes"
 MANIFESTS = ROOT / "infra" / "kubernetes"
+PROMETHEUS_CONFIG = ROOT / "infra" / "prometheus" / "prometheus.yml"
 KUBECTL = ("kubectl", "--context", "kind-ritmo", "--namespace", "ritmo")
 SECRET_KEYS = (
     "POSTGRES_ADMIN_PASSWORD", "APP_DB_PASSWORD", "IDENTITY_DB_PASSWORD",
@@ -71,6 +72,7 @@ def configure_cluster(origin, previous):
                  f"--from-literal=OIDC_ISSUER={origin}/auth/realms/ritmo",
                  "--from-literal=KEYCLOAK_INTERNAL_URL=http://keycloak:8080/auth"))
     apply(create("configmap", "ritmo-files", *(f"--from-file={key}={path}" for key, path in FILES.items())))
+    apply(create("configmap", "ritmo-monitoring", f"--from-file={PROMETHEUS_CONFIG}"))
     apply(create("secret", "tls", "ritmo-tls",
                  f"--cert={STATE / 'tls/cert.pem'}", f"--key={STATE / 'tls/key.pem'}"))
 
@@ -105,11 +107,11 @@ def deploy(ip, port):
     for path in (*FILES.values(), STATE / "tls/cert.pem"):
         revision.update((ROOT / path).read_bytes())
 
-    def apply_manifest(filename):
+    def apply_manifest(filename, config_revision=revision.hexdigest()):
         manifest = (MANIFESTS / filename).read_text(encoding="utf-8")
         for tag, reference in images.items():
             manifest = manifest.replace(tag, reference)
-        apply(manifest.replace("CONFIG_REVISION", f'"{revision.hexdigest()}"'))
+        apply(manifest.replace("CONFIG_REVISION", f'"{config_revision}"'))
 
     apply_manifest("storage.yaml")
     rollout("statefulset/postgres", "statefulset/rabbitmq")
@@ -120,10 +122,15 @@ def deploy(ip, port):
     run(*KUBECTL, "wait", "--for=condition=complete", "job/identity-setup", "--timeout=360s")
     apply_manifest("app.yaml")
     rollout("deployment/api", "deployment/worker", "deployment/frontend", "deployment/gateway")
+    monitoring_revision = hashlib.sha256(PROMETHEUS_CONFIG.read_bytes()).hexdigest()
+    apply_manifest("monitoring.yaml", monitoring_revision)
+    rollout("deployment/prometheus")
 
     address = f" --address {ip}" if ip else ""
     print(f"\nMantén abierto este comando para acceder a {origin}")
     print(f"kubectl --context kind-ritmo -n ritmo port-forward{address} svc/gateway {port}:8443")
+    print("\nAbre otra terminal para acceder a Prometheus en http://127.0.0.1:9090")
+    print("kubectl --context kind-ritmo -n ritmo port-forward svc/prometheus 9090:9090")
 
 
 def main():

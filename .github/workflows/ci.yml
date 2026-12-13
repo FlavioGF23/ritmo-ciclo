@@ -25,6 +25,8 @@ jobs:
           docker compose up --build -d --wait
       - name: Probar HTTPS, Keycloak, API y procesamiento de eventos
         run: python scripts/integration.py
+      - name: Verificar las métricas con Prometheus
+        run: python scripts/verify-monitoring.py
       - name: Probar el cambio de origen a la IP privada
         run: |
           lan_ip=$(hostname -I | awk '{print $1}')
@@ -54,7 +56,7 @@ jobs:
           wait: 120s
       - name: Desplegar Ritmo en Kubernetes
         run: python scripts/deploy-kubernetes.py
-      - name: Probar HTTPS, Keycloak, API y procesamiento de eventos
+      - name: Probar HTTPS, Keycloak, eventos y métricas
         env:
           APP_ORIGIN: https://localhost:9443
           RITMO_CA_FILE: .local/kubernetes/ca/ritmo-ca.crt
@@ -62,10 +64,13 @@ jobs:
           python -m pip install -r backend/requirements.txt
           kubectl --context kind-ritmo -n ritmo port-forward svc/gateway 9443:8443 > /tmp/ritmo-forward.log 2>&1 &
           forward_pid=$!
-          trap 'kill "$forward_pid" 2>/dev/null || true' EXIT
+          kubectl --context kind-ritmo -n ritmo port-forward svc/prometheus 9090:9090 > /tmp/ritmo-prometheus-forward.log 2>&1 &
+          prometheus_pid=$!
+          trap 'kill "$forward_pid" "$prometheus_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 --max-time 5 \
             --cacert "$RITMO_CA_FILE" "$APP_ORIGIN/api/openapi.json" > /dev/null
           python scripts/integration.py
+          python scripts/verify-monitoring.py
       - name: Mostrar estado de Kubernetes si falla la prueba
         if: failure()
         run: |
