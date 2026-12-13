@@ -39,6 +39,7 @@ flowchart LR
     Kong -->|Interfaz| Web[React y TypeScript]
     Kong -->|OpenID Connect con PKCE| KC[Keycloak]
     Kong -->|API REST y JSON| API[FastAPI]
+    Prometheus -->|Recoge métricas internas| Kong
     API -->|Registros y tareas pendientes| DB[(PostgreSQL)]
     KC -->|Base de identidad| DB
     Worker[Worker Python] -->|Lee tareas y guarda estimaciones| DB
