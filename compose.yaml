@@ -121,6 +121,7 @@ services:
       KONG_DECLARATIVE_CONFIG: /etc/kong/ritmo.yml
       KONG_ADMIN_LISTEN: "off"
       KONG_PROXY_LISTEN: "0.0.0.0:8443 ssl"
+      KONG_STATUS_LISTEN: "0.0.0.0:8100"
       KONG_SSL_CERT: /etc/kong/tls/cert.pem
       KONG_SSL_CERT_KEY: /etc/kong/tls/key.pem
       KONG_SSL_PROTOCOLS: TLSv1.2 TLSv1.3
@@ -132,8 +133,29 @@ services:
       - ./.local/tls:/etc/kong/tls:ro
     ports:
       - "${HTTPS_BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-8443}:8443"
+    networks:
+      default:
+        aliases: [kong-metrics]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.13.7
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 25
     restart: unless-stopped
 
 volumes:
   postgres_data:
   rabbit_data:
+  prometheus_data:

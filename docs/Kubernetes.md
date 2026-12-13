@@ -63,4 +63,6 @@ kubectl --context kind-ritmo -n ritmo get deployments
 
 Al escalar, FastAPI recibe tráfico a través de su Service y los workers comparten la cola de RabbitMQ. Comprueba que `READY` indique `2/2` en ambos Deployments. Este perfil académico tiene una instancia de PostgreSQL y una de RabbitMQ. Volver a ejecutar el script conserva sus volúmenes. Eliminar el clúster de kind borra los datos guardados en él.
 
-GitHub Actions despliega el mismo entorno y verifica el certificado HTTPS, el registro y login con Keycloak, la API, el aislamiento entre cuentas, el recálculo y el borrado. [Flujo de verificación](../.github/workflows/ci.yml)
+Prometheus se instala con el mismo despliegue. Para revisarlo desde la laptop, abre un reenvío local a su Service. [Comandos y consultas de monitoreo](Prometheus.md)
+
+GitHub Actions despliega el mismo entorno y verifica el certificado HTTPS, el registro y login con Keycloak, la API, el aislamiento entre cuentas, el recálculo, el borrado y la recolección de métricas. [Flujo de verificación](../.github/workflows/ci.yml)

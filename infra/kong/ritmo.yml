@@ -1,6 +1,13 @@
 _format_version: "3.0"
 _transform: true
 
+plugins:
+  - name: prometheus
+    config:
+      per_consumer: false
+      status_code_metrics: true
+      latency_metrics: true
+
 routes:
   - name: identity-admin-blocked
     paths:

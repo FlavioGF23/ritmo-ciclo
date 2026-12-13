@@ -21,6 +21,10 @@ Usa el modo LAN para abrir Ritmo en Chrome desde un Android conectado a la misma
 
 Puedes ejecutar Ritmo en un clúster local con kind. Kubernetes administra los servicios, el almacenamiento persistente y las réplicas de la API y el worker. [Instalación en Windows, acceso por Wi-Fi y comandos de diagnóstico](docs/Kubernetes.md)
 
+## Monitoreo con Prometheus
+
+Prometheus recoge la disponibilidad de Kong, los códigos HTTP y la latencia por ruta. En Docker Compose abre `http://127.0.0.1:9090`. En Kubernetes puedes usar el reenvío de puerto local. [Comandos y consultas de ejemplo](docs/Prometheus.md)
+
 ## Material del proyecto
 
 - [Manual técnico de uso, API y diagnóstico](docs/Manual_Tecnico_Ritmo.md)
@@ -45,4 +49,4 @@ Kong enruta el tráfico y limita solicitudes. FastAPI valida el token de Keycloa
 
 ## Pruebas
 
-GitHub Actions verifica el arranque con Docker Compose y Kubernetes, la autenticación, el aislamiento entre cuentas y el recálculo. También prueba el cambio a una IP privada en Docker Compose. [Ejecutar las pruebas](docs/Manual_Tecnico_Ritmo.md#verificación-del-entorno)
+GitHub Actions verifica el arranque con Docker Compose y Kubernetes, la autenticación, el aislamiento entre cuentas, el recálculo y la recolección de métricas. También prueba el cambio a una IP privada en Docker Compose. [Ejecutar las pruebas](docs/Manual_Tecnico_Ritmo.md#verificación-del-entorno)
